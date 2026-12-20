@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141019" />
+    <meta
+      name="description"
+      content="WHITE ALBUM 2 ～closing chapter～ web port — leaf's winter romance visual novel, fully in the browser."
+    />
+    <title>WHITE ALBUM 2 ～closing chapter～</title>
+    <meta property="og:title" content="WHITE ALBUM 2 ～closing chapter～" />
+    <meta
+      property="og:description"
+      content="leaf 冬季恋爱视觉小说的浏览器移植：全剧本、语音、音乐、影片、手册与回想。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/bgs/ic/tv100100.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.png" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="manifest" href="app.webmanifest" />
+    <script>
+      // React cannot offer recovery if its own hashed entry failed.
+      (() => {
+        // An edge may briefly return the previous HTML after its bundle
+        // has been retired. Recover only before the game has mounted,
+        // and only after confirming a newer deployment on this origin.
+        const currentURL = new URL(location.href);
+        const retried = /^(\d{13})(\.2)?$/.exec(currentURL.searchParams.get("wa2-refresh") || "");
+        if (retried) {
+          currentURL.searchParams.delete("wa2-refresh");
+          history.replaceState(history.state,"",currentURL);
+        }
+        let checked = false;
+        const probe = async (build,attempt) => {
+          const controller = new AbortController();
+          const timer = setTimeout(()=>controller.abort(),5000);
+          try {
+            const url = new URL("./",location.href);
+            url.searchParams.set("wa2-probe",build);
+            if (attempt) url.searchParams.set("attempt","2");
+            const response = await fetch(url,{cache:"no-store",signal:controller.signal});
+            if (response.status!==200 || response.redirected ||
+                !response.headers.get("Content-Type")?.includes("text/html")) return;
+            return (await response.text()).match(/<meta\s+name="wa2-build"\s+content="(\d{13})"/)?.[1];
+          } catch { /* Keep the manual retry available. */ }
+          finally { clearTimeout(timer); }
+        };
+        const checkRelease = async () => {
+          const build = document.querySelector('meta[name="wa2-build"]')?.content;
+          if (checked || !/^\d{13}$/.test(build) || !navigator.onLine ||
+              (retried && (retried[2] || retried[1]<=build)) ||
+              document.querySelector("#root .app")) return;
+          checked = true;
+          // During propagation either the probe or its following navigation
+          // may still hit an old edge. Allow one delayed check, no polling.
+          let next = retried ? build : await probe(build,false);
+          if (next===build) {
+            await new Promise(resolve=>setTimeout(resolve,2500));
+            if (!navigator.onLine || document.querySelector("#root .app")) return;
+            next = await probe(build,true);
+          }
+          if (!next || next<=build || (retried && next<retried[1]) ||
+              !navigator.onLine || document.querySelector("#root .app")) return;
+          const target = new URL(location.href);
+          target.searchParams.set("wa2-refresh",next+(retried?".2":""));
+          location.replace(target);
+        };
+        addEventListener("wa2-release-mismatch",checkRelease,{once:true});
+        const pending = new Set();
+        const scheduled = new WeakSet();
+        // Some engines report load for a 200 HTML fallback but create
+        // an empty CSSStyleSheet. The production stylesheet is never empty.
+        const empty = link => {
+          try { return !link.sheet?.cssRules.length; }
+          catch { return false; }
+        };
+        const update = () => {
+          const button = document.getElementById("retry-entry");
+          if (!button) return;
+          button.hidden = !pending.size;
+          button.onclick = () => {
+            const tasks = Array.from(pending);
+            pending.clear();
+            button.hidden = true;
+            for (const task of tasks) task();
+          };
+        };
+        const failed = event => {
+          const node = event.target;
+          if (node?.parentElement !== document.head || scheduled.has(node)) return;
+          const script = node.matches('script[type="module"][src]');
+          if (!script && !node.matches('link[rel="stylesheet"][href]')) return;
+          const key = script ? "src" : "href";
+          const url = new URL(node[key]);
+          if (url.origin !== location.origin || url.search ||
+              !/^\/assets\/index-[\w-]+\.(js|css)$/.test(url.pathname)) return;
+          scheduled.add(node);
+          let current = node;
+          let attempt = 0;
+          const retry = () => {
+            if (!current.isConnected) return;
+            const next = document.createElement(node.localName);
+            for (const {name,value} of node.attributes)
+              if (name !== key) next.setAttribute(name,value);
+            url.searchParams.set("wa2-entry",String(++attempt));
+            next[key] = url.href;
+            next.onerror = () => {
+              pending.add(retry);
+              update();
+              if (script) void checkRelease();
+            };
+            if (!script) next.onload = () => { if (empty(next)) next.onerror(); };
+            current.replaceWith(next);
+            current = next;
+          };
+          setTimeout(retry,500);
+        };
+        addEventListener("error",failed,true);
+        document.addEventListener("DOMContentLoaded",update,{once:true});
+        addEventListener("load",()=>{
+          removeEventListener("error",failed,true);
+          for (const link of document.head.querySelectorAll('link[rel="stylesheet"]'))
+            if (empty(link)) failed({target:link});
+        },{once:true});
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><div aria-hidden="true" style="position:fixed;inset:0;background:#141019;display:grid;place-items:center"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="#b8ddec" stroke-width="2" stroke-linecap="round"><path d="M20 3a17 17 0 1 1-17 17"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1.2s" repeatCount="indefinite"/></path></svg></div></div>
+    <button id="retry-entry" hidden aria-label="重试" style="position:fixed;top:45%;left:calc(50% - 24px);width:48px;height:48px;border-radius:50%;border:1px solid #b8ddec;background:#14314f;color:white;font-size:28px;z-index:9999">↻</button>
+    <noscript>需要启用 JavaScript 才能运行本作（WHITE ALBUM 2 web port）。</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

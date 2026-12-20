@@ -1,0 +1,76 @@
+.overlay.startup {
+  background: #000;
+  z-index: 35;
+  padding: 0;
+}
+.startup video { width: 100%; height: 100%; object-fit: contain; }
+.startup nav {
+  position: absolute;
+  left: max(6px, env(safe-area-inset-left));
+  right: max(6px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.startup nav button {
+  font-size: 14px;
+  padding: 6px 12px;
+  min-height: 44px;
+  min-width: 44px;
+  color: #f4fbff;
+  background: #0e233dd9;
+}
+.startup nav button:is(:hover,:focus-visible) { background: #164370; }
+.startup nav button[aria-pressed]::before { content:'○ '; }
+.startup nav button[aria-pressed=true]::before { content:'✓ '; }
+.startup nav button[aria-pressed=true] { color: #b6eaff; border-color: #8dd8ff; }
+.startup-error {
+  position:absolute;
+  top: max(12px, env(safe-area-inset-top));
+  padding: 12px 18px;
+  background:#162641;
+}
+/* mv000.ass uses a 1280x720 reference canvas. Keep the same coordinate
+   system as the letterboxed video, including in a portrait viewport. */
+.startup-credits {
+  position: absolute;
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+  background: white;
+  color: #f22060;
+  animation: startup-credit 50ms ease-out both;
+}
+@keyframes startup-credit { from {opacity:0} to {opacity:1} }
+.startup-credits > * {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  white-space: nowrap;
+  font-family: SimHei, "Microsoft YaHei", sans-serif;
+  font-weight: bold;
+  font-size: 2.734375cqw;
+  letter-spacing: .078125cqw;
+}
+.startup-credits > :first-child {
+  left: 41.015625%; top: 40.277778%;
+  letter-spacing: .78125cqw;
+  font-family: Algerian,Georgia,serif;
+}
+.startup-credits strong {
+  left: 50%; top: 50%;
+  font-size: 7.8125cqw;
+  letter-spacing: 1.171875cqw;
+  -webkit-text-stroke: .66cqw white;
+  paint-order: stroke fill;
+  text-shadow: 0 0 .52cqw #f22060;
+}
+.startup-credits > :last-child { left: 55.46875%; top: 61.1111%; }
+@media(max-width:490px) {
+  .startup nav { display:grid; grid-template-columns: repeat(2, minmax(0, 138px)); }
+  .startup nav button { padding-inline: 4px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .startup-credits { animation:none; }
+}

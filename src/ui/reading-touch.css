@@ -1,0 +1,236 @@
+/* The body is itself an overflow container. On mobile Chrome, touch-action
+   on the enclosing dialogue alone does not reach its inner scroll surface. */
+.reading-layer .dialogue:not(.scrollable) .dialogue-body {
+  touch-action: pinch-zoom;
+}
+
+/* Keep the full 44px replay target clear of the first line. Larger
+   desktop layouts set their own gutters on the dialogue window. */
+@media (orientation: landscape) and (height > 500px) {
+  .dialogue:has(.dialogue-replay) { padding-inline-end: 58px; }
+}
+@media (orientation: portrait) and (max-height: 380px) {
+  .dialogue:has(.dialogue-replay) { padding-inline-end: 52px; }
+}
+@media (orientation: portrait) and (height > 380px) {
+  .reading-layer:not(.novel-page) .dialogue-replay { top: clamp(2px, 3.8dvh - 12px, 28px); }
+}
+
+/* Once magnified, give one-finger panning back to the visual viewport.
+   Long text and choice lists keep their own native scrolling throughout. */
+.reading-layer[data-zoomed] :is(.reading-gesture, .dialogue, .dialogue-body) {
+  touch-action: manipulation;
+}
+
+/* Nine 40px columns and three pointer states from the client's control strip.
+   Keep the touch target larger than the artwork, including on small phones. */
+.stage .topbar {
+  background: linear-gradient(#02273fea, #00495eea);
+  opacity: .72;
+  transition: opacity .22s ease;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px #94f8ff59, inset 0 -1px #a2f7ff38;
+}
+.stage .topbar button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.stage .topbar:not([data-fallback]) button span { display: none; }
+.stage .topbar:not([data-fallback]) button[data-tool]::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  margin-top: 4px;
+  background: var(--tool-atlas) var(--column) var(--row, 0%) / 900% 300% no-repeat;
+}
+.stage .topbar [data-tool="history"] { --column: 62.5%; }
+.stage .topbar [data-tool="auto"] { --column: 75%; }
+.stage .topbar [data-tool="skip"] { --column: 87.5%; }
+.stage .topbar [data-tool="hide"] { --column: 100%; }
+.stage .topbar [data-tool="menu"] { --column: 25%; }
+.stage .topbar button:is(:focus-visible, .on) { --row: 50%; }
+.stage .topbar button.on {
+  background: #057592cc;
+  box-shadow: inset 0 -2px #88fff3;
+}
+@media (hover: hover) {
+  .stage .topbar button:hover:enabled { --row: 50%; }
+}
+.stage .topbar button:active:enabled { --row: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .stage .topbar { transition: none; }
+}
+
+/* Project the strip onto the bottom of the game image, not the monitor.
+   The decorative backing does not intercept clicks outside the icons. */
+.stage {
+  --frame-width: min(100vw, 100dvh * 16 / 9);
+  --frame-bottom: max(var(--safe-bottom), 50dvh - 28.125vw);
+  --tool-size: max(44px, var(--frame-width) / 32);
+  --strip-height: max(44px, var(--frame-width) * .0375);
+}
+.stage .topbar[data-layout=desktop] {
+  top: auto;
+  bottom: var(--frame-bottom);
+  right: max(var(--safe-right), 50vw - var(--frame-width) * .44375);
+  opacity: .53;
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+.topbar[data-layout=desktop]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: var(--frame-width);
+  height: var(--strip-height);
+  right: calc(var(--frame-width) * -.05625);
+  bottom: 0;
+  background: #00546a;
+}
+.stage .topbar[data-layout=desktop] button {
+  width: var(--tool-size);
+  height: var(--tool-size);
+}
+.stage .topbar[data-layout=desktop]:not([data-fallback]) button[data-tool]::before {
+  width: calc(var(--frame-width) / 32);
+  height: calc(var(--frame-width) / 32);
+  margin: 0;
+}
+.topbar[data-layout=desktop] [data-tool=menu] { margin-left: calc(var(--frame-width) / 32); }
+.stage:has(> .topbar[data-layout=desktop]) .reading-layer:is(.novel-page,:has(.story-choices)) {
+  padding-bottom: calc(var(--frame-bottom) + var(--strip-height) + 4px);
+}
+
+/* Phone landscape: keep all five common actions in an unused side margin.
+   Reserve the same space for full-width novels and choice lists. */
+.stage .topbar[data-layout=rail] {
+  top: auto;
+  bottom: clamp(max(8px, var(--safe-bottom)), 14px, 100dvh - 220px - max(8px, var(--safe-top)));
+  right: max(8px, var(--safe-right), (100vw - var(--frame-width)) / 4 - 22px);
+  flex-direction: column;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #87d6ff50;
+}
+.stage .topbar[data-layout=rail] button { width: 44px; height: 44px; }
+.stage:has(> .topbar[data-layout=rail]) .reading-layer {
+  padding-inline: max(var(--safe-left), (100vw - var(--frame-width)) / 2)
+                  max(var(--safe-right), (100vw - var(--frame-width)) / 2);
+}
+.stage .topbar[data-layout=fold] {
+  top: max(8px, var(--safe-top), var(--fold-top, 8px));
+  right: max(14px, var(--safe-right));
+  max-width: calc(100% - max(14px, var(--safe-right)) - max(8px, var(--safe-left)));
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px #87d6ff66;
+}
+.stage .topbar[data-layout=fold] button { flex: none; border-radius: 50%; }
+.stage .topbar[data-layout=fold] button:focus-visible { outline-offset: -3px; }
+.stage .topbar .toolbar-toggle { order: 1; color: #cefbff; }
+.toolbar-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  touch-action: manipulation;
+}
+.stage .topbar:has([aria-expanded=true]) { opacity: .92; }
+.stage .topbar:is(:active, :has(:focus-visible), [data-near]) { opacity: 1; }
+@media (hover: hover) {
+  .stage .topbar:hover { opacity: 1; }
+}
+.stage .topbar:has([aria-expanded=true]) ~ .story-date[data-compact=true] { visibility: hidden; }
+@media (orientation: portrait) and (min-width: 236px) {
+  .stage .topbar { justify-content: space-evenly; }
+  .stage .topbar button { width: min(20%, 94px); }
+}
+.stage .reading-layer .dialogue-cue {
+  color: white;
+  filter: drop-shadow(0 1px 2px #031525);
+}
+
+/* The first two horizontal bands of the original 784 x 216 choice sheet. */
+.stage .reading-layer .story-choices button {
+  position: relative;
+  padding-inline: 1.55em;
+  justify-content: center;
+  border-radius: 0;
+  border: 1px solid transparent;
+  text-align: center;
+  transition: none;
+  background: var(--choice-atlas) center top / 100% 300% no-repeat,
+    linear-gradient(90deg, transparent, #002238da 10% 90%, transparent);
+  color: white;
+  text-shadow: 0 1px 2px #00223e, 0 0 4px #001528;
+}
+.stage .reading-layer .story-choices button[data-highlighted="true"] {
+  background-position: center 50%, center;
+  box-shadow: inset 0 1px #adffff, inset 0 -1px #adffff;
+  border-color: transparent;
+  color: #fff8b1;
+}
+.stage .reading-layer .story-choices button:disabled {
+  color: #c3cad2;
+  opacity: 1;
+  filter: grayscale(1);
+}
+.story-choices [data-prefix]::before { content: attr(data-prefix); }
+/* sys_00011, source rectangle (208,64,40,40) on the 408 x 288 atlas. */
+.story-choices button[data-seen]::before {
+  content: "";
+  position: absolute;
+  left: .12em;
+  width: 1.36em;
+  height: 1.36em;
+  background: var(--choice-mark) 56.52174% 25.80645% / 1020% 720% no-repeat;
+}
+
+/* Keep the requested text size. Give unused bookmark space back to the
+   labels on narrow screens before resorting to vertical scrolling. */
+@media (max-width: 380px), (max-height: 300px), (orientation: portrait) and (min-aspect-ratio: 2/3) {
+  .stage .reading-layer .story-choices {
+    padding-inline: 6px;
+    gap: 8px;
+  }
+  .stage .reading-layer .story-choices button {
+    padding: .26em .8em;
+    line-height: 1.35;
+  }
+  .stage .reading-layer .story-choices button[data-seen] { padding-inline-start: 1.55em; }
+}
+
+/* Reserve the art above the choices while it fits. On a squat foldable,
+   let the list extend over the stage before hiding actionable rows. */
+@media (orientation: portrait) {
+  .stage .reading-layer:has(.story-choices) {
+    padding-top: var(--safe-top);
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .stage .reading-layer:has(.story-choices)::before {
+    content: "";
+    flex: 0 1 calc(var(--art-top) - var(--safe-top) + var(--art-height) + var(--room, 0px) * .23);
+    min-height: 0;
+  }
+  .stage .reading-layer .story-choices {
+    max-height: 100%;
+    flex: none;
+    align-self: center;
+    margin-top:0;
+  }
+}
+
+.story-choices[data-above] { --fade-top: 14px; }
+.story-choices[data-below] { --fade-bottom: 14px; }
+.story-choices:is([data-above], [data-below]) {
+  mask-image: linear-gradient(transparent, black var(--fade-top, 0px),
+    black calc(100% - var(--fade-bottom, 0px)), transparent);
+}

@@ -1,0 +1,263 @@
+/* Both previews and live dialogue keep the artwork behind the text. The
+   plate's own opacity remains available for scripted scene transitions. */
+.settings-panel .reading-preview > .preview-card {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+}
+.reading-preview .window-plate {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -1px;
+  border: 1px solid #b5d5ff59;
+  border-radius: 6px;
+  background: var(--dialogue-bg);
+}
+.classic-window :is(.preview-card,.dialogue) .window-plate {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.classic-window .dialogue { border: 0; }
+.classic-window .dialogue .window-plate { inset: 0; }
+.classic-window:not(.novel-page) .window-plate::before,
+.classic-window:not(.novel-page) .window-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.classic-window:not(.novel-page) .window-plate::before {
+  background-image: var(--classic-base);
+  background-size: var(--classic-fill-size, 145% 164%);
+  opacity: var(--classic-alpha);
+}
+.classic-window:not(.novel-page) .window-plate::after {
+  background-image: var(--classic-trim);
+  background-size: var(--classic-trim-size, 105% 124%);
+}
+.classic-window :is(.preview-card,.dialogue) {
+  text-shadow: 0 1px 2px #001025, 0 0 4px #00162d;
+}
+.classic-window:not(.novel-page) .dialogue {
+  text-shadow: 0 1px 2px #001025, 0 0 2px #00162d, 0 0 5px #00162d;
+}
+.classic-window:not(.novel-page) .dialogue-cue {
+  filter: drop-shadow(0 1px 1px #001025) drop-shadow(0 0 2px #001025);
+}
+.classic-window .dialogue-speaker,
+.classic-window .dialogue-replay { color: #e1f8ff; }
+.classic-window .dialogue-replay {
+  background: #04193366;
+  border-radius: 50%;
+}
+
+/* Adaptive mode uses the same two layers as the fixed 1280 x 720 layout.
+   Keep a tint under the transparent plate for contrast over pale backgrounds. */
+.stage .reading-layer:not(.classic-window,.novel-page) .dialogue .window-plate {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (orientation: landscape) and (width < 960px), (orientation: landscape) and (height < 600px) {
+  .reading-layer:not(.classic-window,.novel-page) .dialogue .window-plate {
+    mask-image:
+      linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent),
+      linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-composite: intersect;
+  }
+}
+.reading-layer:not(.classic-window,.novel-page) .window-plate::before,
+.reading-layer:not(.classic-window,.novel-page) .window-plate::after,
+.reading-preview:not(.classic-window) .window-plate::before,
+.reading-preview:not(.classic-window) .window-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--classic-base) center / 100% 100% no-repeat;
+  opacity: calc(.68 * var(--classic-alpha));
+}
+.reading-layer:not(.classic-window,.novel-page) .window-plate::after,
+.reading-preview:not(.classic-window) .window-plate::after {
+  background-image: var(--classic-trim);
+  background-size: 106% 136%;
+  opacity: .5;
+}
+.reading-layer:not(.classic-window,.novel-page) .dialogue,
+.reading-preview:not(.classic-window) .preview-card {
+  text-shadow: 0 1px 2px #001329, 0 0 4px #00132e;
+}
+@media (orientation: portrait) {
+  .reading-layer:not(.classic-window,.novel-page) .window-plate::before {
+    background: linear-gradient(#033651bd, #06182bf2 65%),
+      var(--classic-base) center top / 100% auto no-repeat, #021c2b;
+    opacity: 1;
+  }
+  .reading-layer:not(.classic-window,.novel-page) .window-plate::after {
+    background-position: center top;
+    background-size: 100% auto;
+    opacity: .35;
+  }
+}
+
+/* Leave room for three full rows without laying a speaker header over
+   the stage. The two margins shrink at larger user-selected text sizes. */
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 600px) {
+  .reading-layer:not(.classic-window,.novel-page):has(.dialogue),
+  .reading-preview:not(.classic-window) {
+    --base-size: max(clamp(18px, 2.95vmin, 26px), min(2.24vw, 3.8dvh, 44px));
+    --text-size: calc(var(--base-size) * var(--type-ratio));
+    --reader-width: min(97.5vw, 173.333dvh, 1960px);
+    --gutter: calc(var(--reader-width) * clamp(.1, .27 - .12 * var(--type-ratio), .15));
+  }
+  .reading-layer:not(.classic-window,.novel-page):has(.dialogue) {
+    /* The 44px hit area can be taller than the scaled artwork on tablets. */
+    padding-bottom: max(2.22dvh, 50dvh - 26.875vw,
+      var(--frame-bottom) + var(--strip-height) + 2px - 1.3 * var(--base-size));
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue {
+    border: 0;
+    padding: calc(1.3 * var(--base-size)) var(--gutter);
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue .window-plate {
+    inset: 0;
+    /* Widen the contrast layer under the outer lines as the type grows. */
+    --radius: max(50%, 76% * var(--type-ratio) - 26%);
+    mask: var(--classic-base) center / 100% 100% no-repeat,
+      radial-gradient(ellipse var(--radius) 50%, #000 76%, transparent),
+      linear-gradient(to right, transparent, #000 11% 89%, transparent);
+    mask-composite: add, intersect;
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue .window-plate::before {
+    opacity: calc(.82 * var(--classic-alpha));
+    background-size: 102% 126%;
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue .window-plate::after {
+    background-size: 100% 111%;
+    opacity: .85;
+    mask-image: linear-gradient(to right, #000 11%, #0004 16% 84%, #000 89%);
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue-speaker {
+    position: absolute;
+    left: 1%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(var(--gutter) - 2%);
+    margin: 0;
+    padding: .25em;
+    text-align: center;
+    text-wrap: balance;
+    justify-content: center;
+    font-size: min(.82em, 1.92vw);
+    line-height: 1.32;
+    color: white;
+    background: radial-gradient(ellipse, #002c4fbf 12%, transparent 72%);
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue-speaker::after { display: none; }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue-replay {
+    right: calc(var(--gutter) / 2 - 22px);
+    top: calc(50% - 22px);
+    border-radius: 50%;
+    background: #002643aa;
+    color: white;
+  }
+  .reading-layer:not(.classic-window,.novel-page) .dialogue-cue {
+    right: calc(var(--gutter) * .85);
+    bottom: 23%;
+  }
+}
+.reading-preview.classic-window .preview-card { text-align: center; }
+.reading-layer.classic-window.novel-page .dialogue .window-plate {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 52.54902%);
+}
+
+/* On desktop, project the 1280 × 720 window into the same letterbox as the
+   scene. At normal settings the body starts at (274,536), including the
+   plate's (16,496) origin. Enlarge the oval for oversized fonts. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 550px) {
+  .reading-layer.classic-window:not(.novel-page):has(.dialogue) {
+    --unit: min(.078125vw, .138888889dvh);
+    --classic-fill-size: 100% 100%;
+    --classic-trim-size: 100% 100%;
+    padding-inline: var(--safe-left) var(--safe-right);
+    padding-bottom: max(var(--safe-bottom), 50dvh - 344 * var(--unit));
+  }
+  .stage:has(> .topbar[data-layout=desktop]) .reading-layer.classic-window:not(.novel-page):has(.dialogue) {
+    padding-bottom: max(50dvh - 344 * var(--unit), var(--frame-bottom) + var(--strip-height) - 40 * var(--unit));
+  }
+  .reading-layer.classic-window:not(.novel-page) .dialogue {
+    width: calc(1248 * var(--unit));
+    height: max(calc(208 * var(--unit)), 5lh);
+    padding: calc(40 * var(--unit)) calc(258 * var(--unit));
+    font-size: calc(clamp(18px, 20 * var(--unit), 36px) * var(--type-ratio));
+    line-height: calc(1.5 * var(--line-ratio));
+  }
+  .classic-window:not(.novel-page) .dialogue-body {
+    flex: 1;
+    line-height: inherit;
+    letter-spacing: normal;
+  }
+  .classic-window:not(.novel-page) .dialogue-speaker {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11%;
+    justify-content: flex-end;
+    padding: 0;
+    margin: 0;
+    text-align: right;
+    line-height: 1.25;
+    letter-spacing: .05em;
+  }
+  .classic-window:not(.novel-page) .dialogue-speaker::after { display: none; }
+  .classic-window:not(.novel-page) .dialogue-replay {
+    right: 7.5%;
+    top: calc(50% - 22px);
+  }
+  .classic-window:not(.novel-page) .dialogue-cue {
+    right: 19%;
+    bottom: calc(50% - .19em);
+  }
+}
+
+/* Compact landscape uses the full text width. Soften the cropped oval
+   edges and keep the bright trim in the speaker row, clear of the body. */
+@media (orientation: landscape) and (width < 900px), (orientation: landscape) and (height < 550px) {
+  .reading-layer.classic-window:not(.novel-page) .window-plate::before {
+    mask-image:
+      linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent),
+      linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent),
+      radial-gradient(ellipse 70% 78%, #000 66%, transparent 90%);
+    mask-composite: intersect;
+  }
+  .reading-layer.classic-window:not(.novel-page) .window-plate::after {
+    background-size: 100% 124%;
+    mask-image:
+      linear-gradient(#000 8%, #0002 30% 76%, #000 90%),
+      radial-gradient(ellipse 30% 40% at 90% 16%, #000 12%, transparent 74%);
+  }
+}
+
+/* Keep the transparent snowflake frame proportional on tall screens. */
+@media (orientation: portrait) {
+  .reading-layer.classic-window:not(.novel-page) {
+    --classic-trim-size: 100% auto;
+  }
+  .reading-layer.classic-window:not(.novel-page) .window-plate::before {
+    /* Extend the blue field below the artwork instead of stretching the
+       original lettering over a portrait page several times its height. */
+    background-image: var(--classic-base), linear-gradient(#083a59, #0b213b 55%, #123d53);
+    background-position: center top, center;
+    background-size: 100% auto, 100% 100%;
+  }
+  .reading-layer.classic-window:not(.novel-page) .window-plate::after {
+    background-position: center top;
+  }
+}

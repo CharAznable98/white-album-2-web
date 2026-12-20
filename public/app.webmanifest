@@ -1,0 +1,18 @@
+{
+  "name": "WHITE ALBUM 2 ～closing chapter～",
+  "short_name": "WA2 CC",
+  "description": "leaf 冬季恋爱视觉小说的浏览器移植：全剧本、语音、音乐、影片、手册与回想。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#141019",
+  "theme_color": "#141019",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

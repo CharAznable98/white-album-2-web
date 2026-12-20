@@ -1,0 +1,107 @@
+.story-date {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: #1c3862;
+  user-select: none;
+  animation: story-date-show 2.2s ease-in-out both;
+}
+.story-date-plate {
+  position: relative;
+  width: min(100%, 177.77778dvh);
+  aspect-ratio: 16 / 9;
+  background: #ecf8ff center / contain no-repeat;
+}
+.story-date-print {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(min(72%, 320px), 40%, 720px);
+  font: 500 clamp(14px, 3vw, 38px) / 1.2 Georgia, serif;
+  white-space: nowrap;
+  text-align: center;
+}
+.story-date-strip {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.story-date-strip svg { overflow: hidden; }
+.story-date-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.story-date[data-compact=true] {
+  place-items: start;
+  padding: max(var(--safe-top, 0px), 12px) max(var(--safe-left, 0px), 12px);
+}
+.story-date[data-compact=true] .story-date-plate {
+  width: min(65vw, 248px);
+  aspect-ratio: auto;
+  padding: 10px 14px;
+  background: linear-gradient(100deg, #fff, #ddf2ffed);
+  border-radius: 5px;
+  box-shadow: 0 2px 12px #1229422e;
+}
+.story-date[data-compact=true] .story-date-print {
+  position: static;
+  width: 100%;
+  transform: none;
+  font-size: clamp(12px, 3vw, 16px);
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  /* Leave room for the folded handle even on very short screens. */
+  .topbar ~ .story-date[data-compact=true] {
+    --strip-width: 44px;
+    padding: max(8px, var(--safe-top)) max(14px, var(--safe-right)) 0 max(8px, var(--safe-left));
+  }
+  .topbar ~ .story-date[data-compact=true] .story-date-plate {
+    container: date-plate / inline-size;
+    width: min(248px, 100% - var(--strip-width) - 6px);
+    height: 44px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+  }
+  .topbar ~ .story-date[data-compact=true] .story-date-print {
+    white-space: normal;
+    text-wrap: balance;
+    font-size: 12px;
+    line-height: 1.15;
+  }
+  /* Use the existing date label when the atlas would be under 12px tall. */
+  @container date-plate (width < 126px) {
+    .story-date-strip { display: none; }
+    .story-date-accessible {
+      position: static;
+      clip-path: none;
+      width: auto;
+      height: auto;
+    }
+  }
+}
+@media (orientation: portrait) {
+  .stage:not(:has(.hidden-dialogue)) .story-date {
+    top: var(--art-top);
+    height: var(--art-height);
+    bottom: auto;
+  }
+  .stage:not(:has(.hidden-dialogue)) .story-date[data-compact=false] .story-date-plate {
+    width: min(100%, calc(var(--art-height) * 16 / 9));
+  }
+}
+@keyframes story-date-show {
+  0%, 100% { opacity: 0; }
+  14%, 82% { opacity: 1; }
+}
+.story-date[data-reduced=true] { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .story-date { animation: none; }
+}

@@ -1,0 +1,62 @@
+.controls-guide:not([open]) { display: none; }
+.controls-guide[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.controls-guide::backdrop {
+  background: #020811bd;
+  backdrop-filter: blur(5px);
+}
+.controls-guide .panel {
+  width: min(700px, 100%);
+  min-width: 0;
+  max-width: 100%;
+  max-height: min(92dvh, 100%);
+  padding-top: 0;
+  container-type: inline-size;
+}
+.controls-guide h2 {
+  margin: 0;
+  padding-block: 12px;
+  position: sticky;
+  top: 0;
+  line-height: 44px;
+  background: #0a1628;
+  border-bottom: 1px solid var(--line);
+}
+.controls-guide .panel .close { margin: 0; }
+.controls-guide h3 { font-size: 16px; margin: 18px 0 8px; }
+.controls-guide dl, .controls-guide p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.controls-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) 1fr;
+  gap: 14px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.controls-guide dt { color: var(--accent); }
+.controls-guide dd { margin: 0; }
+.controls-guide p { margin-top: 12px; color: var(--dim); }
+@container (max-width: 460px) {
+  .controls-guide dl > div { grid-template-columns: 1fr; gap: 2px; }
+}
+.using-pad :where(button, input, [tabindex]):focus {
+  outline: 2px solid #b2dcff;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px #b2dcff;
+}

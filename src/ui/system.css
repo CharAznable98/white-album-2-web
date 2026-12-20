@@ -1,0 +1,179 @@
+/* The system screens share the client's blue-green glass, ruled section
+   headings and warm selection colour. Controls remain HTML at every scale. */
+.overlay:not(.startup,.scene-status), .controls-guide::backdrop {
+  background-color: rgba(3,22,37,.57);
+  backdrop-filter: blur(6px);
+}
+.panel, .album:not([hidden]) {
+  --accent: #94f6fa;
+  --dim: #c4e3eb;
+  --ink: #f4ffff;
+  --line: #75d4dc56;
+  --rim: 1px solid var(--line);
+  --panel: #06283b;
+  color: var(--ink);
+  border: 1px solid #93edf5a6;
+  border-radius: 3px;
+  background:
+    linear-gradient(105deg,transparent 35%,#499aa810 45%,transparent 60%),
+    linear-gradient(164deg,#11586be8,#08283cf5 40%,#051e33f5 85%,#084257f5);
+  box-shadow: inset 0 0 0 3px #032135, inset 0 0 0 4px #83e5ed36, 0 14px 52px #00101e94;
+  scrollbar-color: #4aa7b6 #06293d;
+  scrollbar-width: thin;
+}
+.panel h2, .album h2 {
+  color: var(--ink);
+  letter-spacing: .16em;
+  text-shadow: 0 1px 2px #001a30;
+}
+.panel > h2, .album header, .history-panel header {
+  border-bottom: 1px solid #80e4ec8c;
+  padding-bottom: 9px;
+}
+.panel > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel > h2 .close { float: none; margin: 0; }
+.panel > h2:not(:has(button))::after {
+  content: "";
+  width: min(66%,284px);
+  aspect-ratio: 10;
+  background: url("/assets/bgs/root/sys_03000.png") right center / 331% auto no-repeat;
+  mask-image: linear-gradient(to right,transparent,#000 8% 92%,transparent);
+}
+.panel.settings-panel h3, .controls-guide .panel h3, .panel .extra-edition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--accent);
+  letter-spacing: .18em;
+  font-weight: 500;
+}
+.panel.settings-panel h3::before, .controls-guide .panel h3::before, .panel .extra-edition::before {
+  content: "";
+  background: #70e5ed;
+  width: 4px;
+  height: 1.1em;
+}
+.panel.settings-panel h3::after, .controls-guide .panel h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.panel button, .album button:not(.album-grid button) {
+  color: #ebffff;
+  background: linear-gradient(#0b516395,#08384bc2 51%,#0b4252b0);
+  border-color: #67bbcb75;
+  border-radius: 4px;
+  text-shadow: 0 1px 2px #002031;
+  box-shadow: inset 0 1px #ffffff10;
+}
+.panel button:enabled:is(:hover,:focus-visible,[aria-pressed=true],.on),
+.album button:enabled:is(:hover,:focus-visible,[aria-pressed=true]),
+.panel .save-quick-actions button:enabled {
+  background: linear-gradient(#146579,#096374 51%,#138b92);
+  border-color: #9bffffcf;
+  color: #fff2ae;
+  box-shadow: inset 0 0 0 2px #64d6e52b;
+}
+.panel button:disabled { opacity: .53; }
+.panel .save-danger:enabled { color:#ffcecb; }
+.panel :is(select,input[type=text],input[type=search]), .album input {
+  color: var(--ink);
+  background-color: #052338;
+  border: 1px solid #5bb4c584;
+  border-radius: 3px;
+}
+.panel :is(button,summary,select,input):focus-visible,
+.title-wrap > .menu button:focus-visible {
+  outline: 2px solid #ffe489;
+  outline-offset: 1px;
+}
+.panel .slider input { accent-color: #72e4e9; }
+.panel .slider input[type=range] {
+  appearance: none;
+  background: transparent;
+  margin-block: 0;
+}
+.slider input[type=range]::-webkit-slider-runnable-track {
+  height: 10px;
+  background: repeating-linear-gradient(90deg,#063145 0 2px,transparent 2px 8px),linear-gradient(90deg,#247488,#8eeef3);
+  border-block: 1px solid #8edfe5;
+}
+.slider input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 2px;
+  background: linear-gradient(#fff8c7,#ffce58);
+  box-shadow: 0 0 0 1px #032838, 0 1px 5px #00293b;
+}
+.slider input[type=range]::-moz-range-track {
+  height: 10px;
+  background: repeating-linear-gradient(90deg,#063145 0 2px,transparent 2px 8px),linear-gradient(90deg,#247488,#8eeef3);
+}
+.slider input[type=range]::-moz-range-thumb {
+  width: 11px;
+  height: 22px;
+  background: #ffdf86;
+  border-radius: 2px;
+}
+.save-library .save-tabs {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+}
+.save-library .save-tabs button {
+  padding-inline: 3px;
+  font-size: 14px;
+}
+.panel .save-quick { margin-bottom: 8px; border-top: none; padding-top: 0; }
+.panel .save-row:not(.save-preview) {
+  margin-top: 4px;
+  border: none;
+  padding-inline: clamp(7px,1.5vw,18px);
+  isolation: isolate;
+  position: relative;
+}
+.panel .save-row:not(.save-preview)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/assets/bgs/patch/sys_01010.png") right top / 200% 200% no-repeat;
+  opacity: .63;
+}
+.panel .save-row:not(.save-preview):is(:hover,:focus-within)::before {
+  background-position-y: bottom;
+  opacity: .95;
+}
+.panel .save-row b { color: #e4fbff; text-shadow: 0 1px 2px #011d32; }
+.panel .save-row :is(.save-excerpt,small,.dim) { color:#def2ff; text-shadow: 0 1px 2px #011d32; }
+.save-vacant {
+  width: clamp(58px,13vw,90px);
+  aspect-ratio: 16/9;
+  background: url("/assets/bgs/patch/sys_01010.png") 4.93% 8.333% / 987.5% 266.667% no-repeat;
+}
+@media(max-width:359px) { .save-vacant { display:none; } }
+.panel .save-info img { border:1px solid #b8f6ff8c; border-radius: 1px; }
+.settings-panel .reading-preview { border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.settings-panel .reading-preview > div { border-radius: 2px; }
+@media(max-width: 455px) {
+  .save-library .save-tabs button { font-size: 13px; padding: 4px 1px; }
+  .save-library .save-tabs { gap: 3px; grid-template-columns: 1fr 1.24fr .84fr 1fr; }
+}
+@media(max-width: 312px) {
+  .save-library .save-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-height:500px) {
+  .panel > h2 { padding-bottom: 3px; margin-bottom: 4px; }
+  .panel > h2:not(:has(button))::after { max-width: 200px; }
+}
+@media(forced-colors:active) {
+  .panel .slider input[type=range] { appearance: auto; }
+}

@@ -1,0 +1,15 @@
+* text=auto eol=lf
+
+# Keep the extractor's character lookup tables byte-exact.
+tools/chinese.txt -text
+tools/font.map -text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.zip binary
+*.bin binary
+*.ogg binary
+*.mp4 binary
